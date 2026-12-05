@@ -1,14 +1,36 @@
-# IM2 Project - Account Feature
+# RunQuest - Run your route, complete the quest
 
-A Django-based web application with a complete Account Feature including registration, login/logout, role-based dashboards, and user profiles.
+A Django-based fitness gamification web application where users record walking/jogging activities, complete location-based challenges at Points of Interest (POIs), earn points, and unlock achievements.
 
 ## Features
 
+### Project Development 1 (Account Feature)
 - **Account Registration**: Users can create accounts with validation (required fields, valid email, unique username/email, password confirmation)
 - **Login/Logout**: Secure authentication with email or username, session management
-- **Role-Based Dashboards**: Two roles (Admin & Customer) with protected, role-specific dashboards
+- **Role-Based Dashboards**: Two roles (Admin & Player) with protected, role-specific dashboards
 - **User Profile**: View and edit profile information (name, email, phone, profile photo)
 - **Security**: Passwords hashed using Django's built-in authentication, CSRF protection, secure sessions
+
+### Project Development 2 (Core Feature: Activity Recording)
+- **Activity Recording (F-04)**: Record walks and jogs with distance, duration, start/end times
+- **Activity History**: Paginated list of all recorded activities with filtering
+- **Activity Details**: View complete activity information including pace and speed calculations
+- **Activity Management**: Edit and delete recorded activities with confirmation
+- **Dashboard Statistics**: Real-time activity stats including:
+  - Total activities, distance, and time
+  - Activity type breakdown (Walks vs Jogs)
+  - Weekly and monthly summaries
+  - Average pace calculation
+- **Role-Based Access**: Only Players can record and view activities; Admins cannot access player features
+- **Data Isolation**: Users can only access and modify their own activities
+- **Input Validation**: Server-side validation for time consistency, positive values, duration matching
+
+## Tech Stack
+
+- **Backend**: Django 6.1.3
+- **Database**: PostgreSQL (Supabase compatible) / SQLite (development)
+- **Frontend**: Django Templates with Bootstrap 5.3
+- **Environment**: Python 3.12+
 
 ## Tech Stack
 
@@ -20,22 +42,34 @@ A Django-based web application with a complete Account Feature including registr
 ## Project Structure
 
 ```
-IM2-Project/
+RunQuest/
 ├── accounts/                 # Accounts app
-│   ├── migrations/          # Database migrations
-│   ├── templates/accounts/  # Account templates
+│   ├── migrations/          # Database migrations (including Activity model)
+│   ├── templates/accounts/  # Account & Activity templates
+│   │   ├── activity_list.html
+│   │   ├── activity_form.html
+│   │   ├── activity_detail.html
+│   │   ├── activity_confirm_delete.html
+│   │   ├── customer_dashboard.html
+│   │   ├── admin_dashboard.html
+│   │   ├── profile.html
+│   │   ├── profile_edit.html
+│   │   ├── login.html
+│   │   └── register.html
 │   ├── admin.py            # Admin configuration
-│   ├── forms.py            # Forms (registration, login, profile)
-│   ├── models.py           # Custom User model with roles
+│   ├── forms.py            # Forms (registration, login, profile, activity)
+│   ├── models.py           # Custom User model with roles, Activity model
 │   ├── signals.py          # Django signals
 │   ├── urls.py             # URL routing
-│   └── views.py            # Views for all account features
+│   └── views.py            # Views for account & activity features
 ├── im2_project/            # Project settings
 │   ├── settings.py         # Django settings
 │   └── urls.py             # Main URL configuration
 ├── static/                 # Static files (CSS, JS, images)
+│   └── css/style.css       # RunQuest design system
 ├── media/                  # Media uploads (profile photos)
 ├── templates/              # Base templates
+│   └── base.html           # Base template with RunQuest navbar
 ├── .env                    # Environment variables (not in git)
 ├── .gitignore              # Git ignore rules
 ├── manage.py               # Django management script
@@ -132,7 +166,7 @@ Visit `http://127.0.0.1:8000/` to access the application.
 
 ### Registration
 1. Navigate to `/accounts/register/`
-2. Fill in username, email, role (Admin/Customer), phone (optional), password
+2. Fill in username, email, role (Admin/Player), phone (optional), password
 3. Submit to create account
 
 ### Login
@@ -142,7 +176,15 @@ Visit `http://127.0.0.1:8000/` to access the application.
 
 ### Dashboards
 - **Admin Dashboard** (`/accounts/dashboard/admin/`): User statistics, recent users, quick actions
-- **Customer Dashboard** (`/accounts/dashboard/customer/`): Personalized overview, available services
+- **Player Dashboard** (`/accounts/dashboard/customer/`): Activity statistics, recent activities, quick actions
+
+### Activity Recording (Players Only)
+1. From Player Dashboard, click "Record Activity" or navigate to `/accounts/activities/new/`
+2. Select activity type (Walk or Jog)
+3. Enter start time, end time, duration (seconds), distance (meters)
+4. Click "Save Activity" - validation ensures data consistency
+5. View all activities at `/accounts/activities/`
+6. Click on any activity to view details, edit, or delete
 
 ### Profile
 - View profile: `/accounts/profile/`
@@ -153,9 +195,10 @@ Access Django admin at `/admin/` (requires superuser)
 
 ## Role-Based Access Control
 
-- **Admin**: Full access to admin dashboard, can view all users
-- **Customer**: Access to customer dashboard, can only view/edit own profile
+- **Admin**: Full access to admin dashboard, can view all users, manage content (POIs, challenges, achievements via Django admin)
+- **Player**: Access to player dashboard with activity recording, history, and statistics; can only view/edit own profile and activities
 - **URL Protection**: Users cannot access other roles' dashboards via direct URL
+- **Activity Isolation**: Players can only access their own activity records
 
 ## Security Features
 
@@ -218,6 +261,23 @@ CMD ["gunicorn", "im2_project.wsgi:application", "--bind", "0.0.0.0:8000"]
 
 This project is for educational purposes.
 
+## GitHub Workflow (PD2)
+
+### Branching Strategy
+- `main` - Stable production-ready code
+- `develop` - Integration branch
+- `feature/activity-recording` - Core activity recording feature (F-04)
+- `feature/activity-statistics` - Dashboard statistics enhancement
+
+### Pull Requests
+1. `feature/activity-recording` → `develop` (merged)
+2. `feature/activity-statistics` → `develop` (merged)
+3. `develop` → `main` (merged)
+
+### Key Commits
+- `added activity recording` - Core CRUD feature implementation
+- `added activity statistics` - Dashboard statistics enhancement
+
 ## Author
 
-IM2 Project - Lastname-Firstname-Section
+RunQuest - Abarquez-Jeno-G2
