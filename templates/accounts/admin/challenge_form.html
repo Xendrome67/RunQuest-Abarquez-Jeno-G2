@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - RunQuest Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'accounts:admin_challenge_list' %}">Challenges</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge me-2 text-warning"></i>{{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ form.poi.id_for_label }}" class="form-label fw-bold">Point of Interest *</label>
+                            {{ form.poi }}
+                            {% if form.poi.errors %}
+                            <div class="text-danger small mt-1">{{ form.poi.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Challenge Title *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.base_points.id_for_label }}" class="form-label fw-bold">Base Points *</label>
+                            {{ form.base_points }}
+                            {% if form.base_points.errors %}
+                            <div class="text-danger small mt-1">{{ form.base_points.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Must be greater than 0</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.bonus_points.id_for_label }}" class="form-label fw-bold">Bonus Points</label>
+                            {{ form.bonus_points }}
+                            {% if form.bonus_points.errors %}
+                            <div class="text-danger small mt-1">{{ form.bonus_points.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Awarded if completed within 24 hours of joining</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-medium" for="{{ form.is_active.id_for_label }}">Active (visible to players)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Save Challenge
+                        </button>
+                        <a href="{% url 'accounts:admin_challenge_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

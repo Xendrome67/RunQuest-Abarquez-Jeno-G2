@@ -380,6 +380,11 @@ h1, h2, h3, h4, h5, h6, .brand-font {
     color: var(--rq-fire);
 }
 
+.rq-icon-success {
+    background: var(--rq-primary-light);
+    color: var(--rq-primary-dark);
+}
+
 .rq-badge {
     font-family: 'Outfit', sans-serif;
     font-size: 0.75rem;
