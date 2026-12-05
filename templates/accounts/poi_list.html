@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Points of Interest - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rq-stat-icon rq-icon-accent" style="width: 48px; height: 48px;">
+                <i class="bi bi-geo-alt-fill fs-4"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold mb-0">Points of Interest</h2>
+                <p class="text-muted mb-0">Explore predefined locations and discover challenges waiting for you.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'accounts:challenge_list' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-lightning-charge-fill me-1"></i>View Challenges
+        </a>
+    </div>
+</div>
+
+{% if pois %}
+<div class="row g-4">
+    {% for poi in pois %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 rq-interactive">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="rq-stat-icon rq-icon-accent" style="width: 50px; height: 50px; flex-shrink: 0;">
+                        <i class="bi bi-geo-alt-fill fs-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1">{{ poi.name }}</h5>
+                        <small class="text-muted">{{ poi.challenges_count }} challenge{{ poi.challenges_count|pluralize }} available</small>
+                    </div>
+                </div>
+                {% if poi.description %}
+                <p class="text-muted small mb-3">{{ poi.description|truncatewords:20 }}</p>
+                {% endif %}
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-compass me-1"></i>{{ poi.latitude }}, {{ poi.longitude }}
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-circle me-1"></i>{{ poi.radius_m }}m radius
+                    </span>
+                </div>
+                <a href="{% url 'accounts:poi_detail' poi.pk %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-arrow-right me-1"></i>Explore Challenges
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-geo-alt fs-1 d-block mb-3 text-muted"></i>
+    <h5 class="text-muted mb-2">No Points of Interest Available</h5>
+    <p class="text-muted small mb-3">Check back later for new locations to explore!</p>
+</div>
+{% endif %}
+{% endblock %}

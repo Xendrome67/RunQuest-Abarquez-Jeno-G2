@@ -66,12 +66,45 @@
     </div>
     <div class="col-md-6 col-lg-3">
         <div class="rq-stat-card">
+            <div class="rq-stat-icon" style="background: var(--rq-gold-light); color: var(--rq-gold);">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Points</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_points }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
             <div class="rq-stat-icon rq-icon-fire">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Active Challenges</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ in_progress_challenges|length }} <span class="fs-6 text-muted fw-normal">/ 3 Max</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon" style="background: var(--rq-primary-light); color: var(--rq-primary-dark);">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Completed</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ completed_challenges_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-gold">
                 <i class="bi bi-trophy-fill"></i>
             </div>
             <div>
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Active Quests</small>
-                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">/ 3 Max</span></h3>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Achievements</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ earned_achievements_count }} <span class="fs-6 text-muted fw-normal">/ {{ total_achievements }}</span></h3>
             </div>
         </div>
     </div>
@@ -373,6 +406,134 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Challenges Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge me-2 text-warning"></i>Active Challenges</h5>
+                <a href="{% url 'accounts:my_challenges' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if in_progress_challenges %}
+                <div class="list-group list-group-flush">
+                    {% for uc in in_progress_challenges %}
+                    <div class="list-group-item px-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rq-stat-icon" style="width: 48px; height: 48px; background: var(--rq-gold-light); color: var(--rq-gold);">
+                                        <i class="bi bi-lightning-charge-fill fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ uc.challenge.title }}</h6>
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-geo-alt me-1"></i>{{ uc.challenge.poi.name }}
+                                            <span class="ms-3"><i class="bi bi-clock me-1"></i>Joined {{ uc.joined_at|date:"M d, Y H:i" }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <a href="{% url 'accounts:verify_challenge' uc.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>Verify
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-lightning-charge fs-1 d-block mb-2 text-muted"></i>
+                    <h6 class="text-muted mb-1">No Active Challenges</h6>
+                    <p class="text-muted small mb-3">Join a challenge to start earning points!</p>
+                    <a href="{% url 'accounts:challenge_list' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-lightning-charge me-1"></i>Browse Challenges
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Completed Challenges & Achievements -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-check-circle me-2 text-success"></i>Recent Completed</h5>
+                <a href="{% url 'accounts:my_challenges' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_completed_challenges %}
+                <div class="list-group list-group-flush">
+                    {% for uc in recent_completed_challenges %}
+                    <div class="list-group-item px-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rq-stat-icon rq-icon-success" style="width: 40px; height: 40px;">
+                                <i class="bi bi-check-circle-fill fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-dark">{{ uc.challenge.title }}</div>
+                                <small class="text-muted">{{ uc.challenge.poi.name }} • {{ uc.completed_at|date:"M d, Y" }}</small>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fw-bold">{{ uc.points_awarded }} pts</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-trophy fs-1 d-block mb-2 text-muted"></i>
+                    <p class="text-muted small mb-0">No completed challenges yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-award me-2" style="color: var(--rq-gold);"></i>Recent Achievements</h5>
+                <a href="{% url 'accounts:achievement_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if earned_achievements %}
+                <div class="list-group list-group-flush">
+                    {% for ua in earned_achievements %}
+                    <div class="list-group-item px-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rq-stat-icon rq-icon-gold" style="width: 40px; height: 40px;">
+                                <i class="bi bi-award-fill fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-dark">{{ ua.achievement.name }}</div>
+                                <small class="text-muted">{{ ua.achievement.description|truncatewords:8 }}</small>
+                            </div>
+                            <small class="text-muted">{{ ua.earned_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-lock fs-1 d-block mb-2 text-muted"></i>
+                    <p class="text-muted small mb-0">No achievements unlocked yet</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
