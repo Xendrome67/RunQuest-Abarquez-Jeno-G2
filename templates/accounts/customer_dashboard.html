@@ -234,6 +234,150 @@
     </div>
 </div>
 
+<!-- Activity Statistics Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Activity Statistics</h5>
+            </div>
+            <div class="card-body">
+                <!-- Activity Type Breakdown -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="rq-stat-icon rq-icon-primary" style="width: 48px; height: 48px;">
+                                        <i class="bi bi-person-walking fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Walks</h6>
+                                        <small class="text-muted">{{ walk_count }} activities</small>
+                                    </div>
+                                </div>
+                                <div class="row g-2 text-center">
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ walk_distance_km }} km</div>
+                                            <small class="text-muted">Distance</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ walk_duration_min }} min</div>
+                                            <small class="text-muted">Time</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="rq-stat-icon" style="width: 48px; height: 48px; background: var(--rq-gold-light); color: var(--rq-gold);">
+                                        <i class="bi bi-person-running fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Jogs</h6>
+                                        <small class="text-muted">{{ jog_count }} activities</small>
+                                    </div>
+                                </div>
+                                <div class="row g-2 text-center">
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ jog_distance_km }} km</div>
+                                            <small class="text-muted">Distance</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ jog_duration_min }} min</div>
+                                            <small class="text-muted">Time</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time Period Stats -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-primary mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-calendar-week fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">This Week</h6>
+                                <div class="row g-2 text-center">
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_count }}</div>
+                                        <small class="text-muted">Activities</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_distance_km }} km</div>
+                                        <small class="text-muted">Distance</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_duration_min }} min</div>
+                                        <small class="text-muted">Time</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-accent mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-calendar-month fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">This Month</h6>
+                                <div class="row g-2 text-center">
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_count }}</div>
+                                        <small class="text-muted">Activities</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_distance_km }} km</div>
+                                        <small class="text-muted">Distance</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_duration_min }} min</div>
+                                        <small class="text-muted">Time</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-gold mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-speedometer2 fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">Avg Pace</h6>
+                                <div class="fw-bold text-dark fs-3">
+                                    {% if avg_pace %}
+                                    {{ avg_pace }} min/km
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">Overall average</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Quest Hub / Features Preview Section -->
 <div class="row">
     <div class="col-12">
