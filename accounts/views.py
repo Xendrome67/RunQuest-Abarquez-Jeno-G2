@@ -165,17 +165,55 @@ def customer_dashboard_view(request):
     recent_activities = activities[:5]
 
     # Activity type breakdown
-    walk_count = activities.filter(activity_type=Activity.ActivityType.WALK).count()
-    jog_count = activities.filter(activity_type=Activity.ActivityType.JOG).count()
+    walk_activities = activities.filter(activity_type=Activity.ActivityType.WALK)
+    jog_activities = activities.filter(activity_type=Activity.ActivityType.JOG)
+    walk_count = walk_activities.count()
+    jog_count = jog_activities.count()
+    walk_distance_m = walk_activities.aggregate(Sum('distance_m'))['distance_m__sum'] or 0
+    jog_distance_m = jog_activities.aggregate(Sum('distance_m'))['distance_m__sum'] or 0
+    walk_duration_sec = walk_activities.aggregate(Sum('duration_sec'))['duration_sec__sum'] or 0
+    jog_duration_sec = jog_activities.aggregate(Sum('duration_sec'))['duration_sec__sum'] or 0
+
+    # Weekly stats (last 7 days)
+    from django.utils import timezone
+    from datetime import timedelta
+    week_ago = timezone.now() - timedelta(days=7)
+    weekly_activities = activities.filter(start_time__gte=week_ago)
+    weekly_count = weekly_activities.count()
+    weekly_distance_m = weekly_activities.aggregate(Sum('distance_m'))['distance_m__sum'] or 0
+    weekly_duration_sec = weekly_activities.aggregate(Sum('duration_sec'))['duration_sec__sum'] or 0
+
+    # Monthly stats (last 30 days)
+    month_ago = timezone.now() - timedelta(days=30)
+    monthly_activities = activities.filter(start_time__gte=month_ago)
+    monthly_count = monthly_activities.count()
+    monthly_distance_m = monthly_activities.aggregate(Sum('distance_m'))['distance_m__sum'] or 0
+    monthly_duration_sec = monthly_activities.aggregate(Sum('duration_sec'))['duration_sec__sum'] or 0
+
+    # Average pace (if any activities)
+    avg_pace = None
+    if total_distance_m > 0 and total_duration_sec > 0:
+        avg_pace = round((total_duration_sec / 60) / (float(total_distance_m) / 1000), 2)
 
     context = {
         'user': user,
         'total_activities': total_activities,
         'total_distance_km': round(total_distance_m / 1000, 2),
         'total_duration_min': round(total_duration_sec / 60, 1),
+        'avg_pace': avg_pace,
         'recent_activities': recent_activities,
         'walk_count': walk_count,
         'jog_count': jog_count,
+        'walk_distance_km': round(walk_distance_m / 1000, 2),
+        'jog_distance_km': round(jog_distance_m / 1000, 2),
+        'walk_duration_min': round(walk_duration_sec / 60, 1),
+        'jog_duration_min': round(jog_duration_sec / 60, 1),
+        'weekly_count': weekly_count,
+        'weekly_distance_km': round(weekly_distance_m / 1000, 2),
+        'weekly_duration_min': round(weekly_duration_sec / 60, 1),
+        'monthly_count': monthly_count,
+        'monthly_distance_km': round(monthly_distance_m / 1000, 2),
+        'monthly_duration_min': round(monthly_duration_sec / 60, 1),
     }
     return render(request, 'accounts/customer_dashboard.html', context)
 
