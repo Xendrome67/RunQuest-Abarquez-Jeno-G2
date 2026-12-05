@@ -11,8 +11,10 @@ A Django-based fitness gamification web application where users record walking/j
 - **User Profile**: View and edit profile information (name, email, phone, profile photo)
 - **Security**: Passwords hashed using Django's built-in authentication, CSRF protection, secure sessions
 
-### Project Development 2 (Core Feature: Activity Recording)
-- **Activity Recording (F-04)**: Record walks and jogs with distance, duration, start/end times
+### Project Development 2 (Core Features)
+
+#### Activity Recording (F-04)
+- **Activity Recording**: Record walks and jogs with distance, duration, start/end times
 - **Activity History**: Paginated list of all recorded activities with filtering
 - **Activity Details**: View complete activity information including pace and speed calculations
 - **Activity Management**: Edit and delete recorded activities with confirmation
@@ -24,6 +26,35 @@ A Django-based fitness gamification web application where users record walking/j
 - **Role-Based Access**: Only Players can record and view activities; Admins cannot access player features
 - **Data Isolation**: Users can only access and modify their own activities
 - **Input Validation**: Server-side validation for time consistency, positive values, duration matching
+
+#### Points of Interest (F-05)
+- **POI Management (Admin)**: Full CRUD for Points of Interest with GPS coordinates, metadata, and QR tokens
+- **POI Browsing (Player)**: Explore all active POIs with search, category filtering, and distance calculation
+- **POI Details**: View POI information including associated challenges and map coordinates
+- **QR Token Generation**: Auto-generated unique QR codes for location verification
+
+#### Location Challenges (F-06)
+- **Challenge Management (Admin)**: Create challenges linked to POIs with GPS/QR verification modes
+- **Challenge Participation (Player)**: Browse, join, and track progress on active challenges
+- **Verification System**: GPS proximity (100m radius) and QR code token verification
+- **24-Hour Bonus**: Double points for completions within 24 hours of joining
+- **Time Windows**: Optional availability windows for seasonal/time-limited challenges
+- **Difficulty Levels**: Easy/Medium/Hard with point multipliers (1x/1.5x/2x)
+
+#### Points & Achievements (F-07)
+- **Points System**: Base points + time bonuses (24hr) + difficulty multipliers
+- **Points Ledger**: Immutable record of all point transactions (earned/spent)
+- **Achievement System**: 3 criteria types - challenges_completed, total_distance, total_points
+- **Auto-Unlock**: Achievements automatically unlock when criteria are met
+- **Progress Tracking**: Real-time progress bars for unearned achievements
+- **Player Stats**: Total points, challenges completed, distance covered, achievements unlocked
+
+#### Content Administration (F-08)
+- **Admin-Only CRUD**: Dedicated management interfaces for POIs, Challenges, and Achievements
+- **List Views**: Filterable, searchable tables with active/inactive status toggles
+- **Form Validation**: Comprehensive server-side validation for all content types
+- **Quick Links**: Dashboard shortcuts to all content management sections
+- **Content Statistics**: Real-time counts of POIs, challenges, and achievements
 
 ## Tech Stack
 
@@ -44,8 +75,8 @@ A Django-based fitness gamification web application where users record walking/j
 ```
 RunQuest/
 ├── accounts/                 # Accounts app
-│   ├── migrations/          # Database migrations (including Activity model)
-│   ├── templates/accounts/  # Account & Activity templates
+│   ├── migrations/          # Database migrations (Activity, POI, Challenge, Achievement models)
+│   ├── templates/accounts/  # All feature templates
 │   │   ├── activity_list.html
 │   │   ├── activity_form.html
 │   │   ├── activity_detail.html
@@ -55,13 +86,30 @@ RunQuest/
 │   │   ├── profile.html
 │   │   ├── profile_edit.html
 │   │   ├── login.html
-│   │   └── register.html
+│   │   ├── register.html
+│   │   ├── poi_list.html
+│   │   ├── poi_detail.html
+│   │   ├── challenge_list.html
+│   │   ├── challenge_detail.html
+│   │   ├── my_challenges.html
+│   │   ├── verify_challenge.html
+│   │   ├── achievement_list.html
+│   │   └── admin/
+│   │       ├── poi_list.html
+│   │       ├── poi_form.html
+│   │       ├── poi_confirm_delete.html
+│   │       ├── challenge_list.html
+│   │       ├── challenge_form.html
+│   │       ├── challenge_confirm_delete.html
+│   │       ├── achievement_list.html
+│   │       ├── achievement_form.html
+│   │       └── achievement_confirm_delete.html
 │   ├── admin.py            # Admin configuration
-│   ├── forms.py            # Forms (registration, login, profile, activity)
-│   ├── models.py           # Custom User model with roles, Activity model
-│   ├── signals.py          # Django signals
-│   ├── urls.py             # URL routing
-│   └── views.py            # Views for account & activity features
+│   ├── forms.py            # All forms (registration, login, profile, activity, POI, challenge, achievement)
+│   ├── models.py           # Custom User, Activity, POI, Challenge, UserChallenge, Achievement, UserAchievement, PointsLedger
+│   ├── signals.py          # Django signals (auto-create profile, achievement unlocking)
+│   ├── urls.py             # URL routing for all features
+│   └── views.py            # Views for all features
 ├── im2_project/            # Project settings
 │   ├── settings.py         # Django settings
 │   └── urls.py             # Main URL configuration
@@ -70,6 +118,8 @@ RunQuest/
 ├── media/                  # Media uploads (profile photos)
 ├── templates/              # Base templates
 │   └── base.html           # Base template with RunQuest navbar
+├── docs/                   # Documentation
+│   └── RunQuest-Abarquez-Jeno-G2-PD2.md  # PD2 Completion Report
 ├── .env                    # Environment variables (not in git)
 ├── .gitignore              # Git ignore rules
 ├── manage.py               # Django management script
@@ -268,15 +318,18 @@ This project is for educational purposes.
 - `develop` - Integration branch
 - `feature/activity-recording` - Core activity recording feature (F-04)
 - `feature/activity-statistics` - Dashboard statistics enhancement
+- `feature/poi-challenges` - POIs, Challenges, Points/Achievements, Content Admin (F-05 through F-08)
 
 ### Pull Requests
 1. `feature/activity-recording` → `develop` (merged)
 2. `feature/activity-statistics` → `develop` (merged)
-3. `develop` → `main` (merged)
+3. `feature/poi-challenges` → `develop` (pending)
+4. `develop` → `main` (merged)
 
 ### Key Commits
 - `added activity recording` - Core CRUD feature implementation
 - `added activity statistics` - Dashboard statistics enhancement
+- `feat: Implement F-05 POIs, F-06 Challenges, F-07 Points/Achievements, F-08 Content Admin` - Gamification core features
 
 ## Author
 
