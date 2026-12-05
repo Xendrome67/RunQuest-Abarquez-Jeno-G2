@@ -17,6 +17,9 @@
         </div>
     </div>
     <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary btn-sm me-1">
+            <i class="bi bi-plus-lg me-1"></i>Record Activity
+        </a>
         <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-sm me-1">
             <i class="bi bi-person me-1"></i>Profile
         </a>
@@ -30,23 +33,12 @@
 <div class="row g-3 mb-4">
     <div class="col-md-6 col-lg-3">
         <div class="rq-stat-card">
-            <div class="rq-stat-icon rq-icon-gold">
-                <i class="bi bi-trophy-fill"></i>
-            </div>
-            <div>
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Points</small>
-                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">PTS</span></h3>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-lg-3">
-        <div class="rq-stat-card">
             <div class="rq-stat-icon rq-icon-primary">
-                <i class="bi bi-lightning-charge-fill"></i>
+                <i class="bi bi-activity"></i>
             </div>
             <div>
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Active Quests</small>
-                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">/ 3 Max</span></h3>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Activities</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_activities }}</h3>
             </div>
         </div>
     </div>
@@ -56,19 +48,30 @@
                 <i class="bi bi-geo-alt-fill"></i>
             </div>
             <div>
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">POIs Visited</small>
-                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">POIs</span></h3>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Distance</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_distance_km }} <span class="fs-6 text-muted fw-normal">km</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-gold">
+                <i class="bi bi-stopwatch-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Time</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_duration_min }} <span class="fs-6 text-muted fw-normal">min</span></h3>
             </div>
         </div>
     </div>
     <div class="col-md-6 col-lg-3">
         <div class="rq-stat-card">
             <div class="rq-stat-icon rq-icon-fire">
-                <i class="bi bi-award-fill"></i>
+                <i class="bi bi-trophy-fill"></i>
             </div>
             <div>
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Badges Earned</small>
-                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">Unlocked</span></h3>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Active Quests</small>
+                <h3 class="fw-bold mb-0 text-dark">0 <span class="fs-6 text-muted fw-normal">/ 3 Max</span></h3>
             </div>
         </div>
     </div>
@@ -148,6 +151,84 @@
                         <span class="badge bg-primary bg-opacity-10 text-primary small">GPS & QR Ready</span>
                     </li>
                 </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-activity me-2 text-primary"></i>Recent Activities</h5>
+                <a href="{% url 'accounts:activity_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_activities %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted small text-uppercase">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Type</th>
+                                <th>Distance</th>
+                                <th>Duration</th>
+                                <th>Pace</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ activity.start_time|date:"M d, Y" }}</div>
+                                        <small class="text-muted">{{ activity.start_time|time:"H:i" }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if activity.activity_type == 'walk' %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                        <i class="bi bi-person-walking me-1"></i>Walk
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2">
+                                        <i class="bi bi-person-running me-1"></i>Jog
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-medium text-dark">{{ activity.distance_km }} km</td>
+                                <td class="text-dark">{{ activity.duration_minutes }} min</td>
+                                <td class="text-dark">
+                                    {% if activity.pace_min_per_km > 0 %}
+                                    {{ activity.pace_min_per_km }} min/km
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'accounts:activity_detail' activity.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-activity fs-1 d-block mb-3 text-muted"></i>
+                    <h6 class="text-muted mb-2">No activities recorded yet</h6>
+                    <p class="text-muted small mb-3">Start your journey by recording your first walk or jog!</p>
+                    <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Record Activity
+                    </a>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
