@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Activity - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card rq-auth-card">
+            <div class="rq-auth-header" style="background: linear-gradient(135deg, var(--rq-fire) 0%, #dc2626 100%);">
+                <div class="rq-stat-icon mx-auto mb-3" style="width: 64px; height: 64px; background: rgba(255,255,255,0.2); color: white;">
+                    <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+                </div>
+                <h2 class="fw-bold mb-1">Delete Activity</h2>
+                <p class="mb-0 opacity-75">This action cannot be undone</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5 text-center">
+                <div class="mb-4">
+                    {% if activity.activity_type == 'walk' %}
+                    <div class="rq-stat-icon rq-icon-primary mx-auto mb-3" style="width: 72px; height: 72px;">
+                        <i class="bi bi-person-walking fs-1"></i>
+                    </div>
+                    {% else %}
+                    <div class="rq-stat-icon" style="width: 72px; height: 72px; background: var(--rq-gold-light); color: var(--rq-gold);" class="mx-auto mb-3">
+                        <i class="bi bi-person-running fs-1"></i>
+                    </div>
+                    {% endif %}
+                    <h4 class="fw-bold mb-1">{{ activity.get_activity_type_display }}</h4>
+                    <p class="text-muted mb-2">{{ activity.start_time|date:"l, F d, Y" }} • {{ activity.start_time|time:"H:i" }} - {{ activity.end_time|time:"H:i" }}</p>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted d-block">Distance</small>
+                                <strong>{{ activity.distance_km }} km</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted d-block">Duration</small>
+                                <strong>{{ activity.duration_minutes }} min</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning border-0 mb-4">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    <strong>Are you sure?</strong> This will permanently delete this activity record. This action cannot be undone.
+                </div>
+
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <a href="{% url 'accounts:activity_detail' activity.pk %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash me-1"></i>Yes, Delete Activity
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

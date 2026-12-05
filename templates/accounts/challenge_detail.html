@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ challenge.title }} - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:challenge_list' %}">Challenges</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'accounts:poi_detail' challenge.poi.pk %}">{{ challenge.poi.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ challenge.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="rq-stat-icon" style="width: 60px; height: 60px; background: var(--rq-gold-light); color: var(--rq-gold); flex-shrink: 0;">
+                        <i class="bi bi-lightning-charge-fill fs-2"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1">{{ challenge.title }}</h2>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-geo-alt-fill me-1 text-primary"></i>
+                            <a href="{% url 'accounts:poi_detail' challenge.poi.pk %}" class="text-decoration-none text-muted">{{ challenge.poi.name }}</a>
+                            <span class="ms-3"><i class="bi bi-circle me-1"></i>{{ challenge.poi.radius_m }}m radius</span>
+                        </p>
+                    </div>
+                </div>
+                {% if challenge.description %}
+                <div class="alert alert-light border mb-3">
+                    <p class="mb-0">{{ challenge.description }}</p>
+                </div>
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="fw-bold text-warning fs-3">{{ challenge.base_points }}</div>
+                            <small class="text-muted">Base Points</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="fw-bold" style="color: var(--rq-gold); font-size: 1.5rem;">+{{ challenge.bonus_points }}</div>
+                            <small class="text-muted">24-Hour Bonus</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded text-center">
+                            <div class="fw-bold text-dark fs-3">{{ challenge.base_points|add:challenge.bonus_points }}</div>
+                            <small class="text-muted">Max Possible</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-qr-code me-2 text-primary"></i>QR Code Verification</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted small mb-3">Scan at the POI location to verify completion.</p>
+                <div class="bg-light p-4 rounded mb-3 font-monospace fw-bold" style="font-size: 0.85rem; letter-spacing: 0.1em; word-break: break-all;">
+                    {{ challenge.poi.qr_code }}
+                </div>
+                <small class="text-muted d-block">Show this at {{ challenge.poi.name }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user_challenge %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Your Progress</h5>
+                {% if user_challenge.status == 'in_progress' %}
+                <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2">In Progress</span>
+                {% else %}
+                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">Completed</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if user_challenge.status == 'in_progress' %}
+                <div class="alert alert-info border-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Challenge Active!</strong> You joined on {{ user_challenge.joined_at|date:"M d, Y H:i" }}.
+                    Complete this challenge by recording an activity that ends at the POI location, then verify via GPS or QR code.
+                </div>
+
+                <a href="{% url 'accounts:verify_challenge' user_challenge.pk %}" class="btn btn-primary btn-lg w-100 mb-3">
+                    <i class="bi bi-check-circle me-2"></i>Verify & Complete Challenge
+                </a>
+
+                <div class="card bg-light border-0">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-lightning me-2 text-warning"></i>How to Complete:</h6>
+                        <ol class="mb-0 small">
+                            <li class="mb-2">Go to <strong>{{ challenge.poi.name }}</strong> (within {{ challenge.poi.radius_m }}m)</li>
+                            <li class="mb-2">Record a walk/jog activity that <strong>ends after you joined</strong></li>
+                            <li class="mb-2">Verify via <strong>GPS</strong> (auto-detect) or <strong>QR Code</strong> (scan at location)</li>
+                            <li>Earn <strong>{{ challenge.base_points }}</strong> base points + <strong>{{ challenge.bonus_points }}</strong> bonus if within 24 hours!</li>
+                        </ol>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-success border-0">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <strong>Challenge Completed!</strong> You earned <strong>{{ user_challenge.points_awarded }} points</strong> on {{ user_challenge.completed_at|date:"M d, Y H:i" }}.
+                    Verified via {{ user_challenge.get_verified_by_display }}.
+                </div>
+                {% if user_challenge.activity %}
+                <a href="{% url 'accounts:activity_detail' user_challenge.activity.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-activity me-1"></i>View Completion Activity
+                </a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-lightning-charge fs-1 d-block mb-3 text-warning"></i>
+                <h5 class="fw-bold mb-2">Ready to Start?</h5>
+                <p class="text-muted mb-4">Join this challenge and complete it by reaching <strong>{{ challenge.poi.name }}</strong>.</p>
+                <form method="post" action="{% url 'accounts:join_challenge' challenge.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-plus-lg me-2"></i>Join Challenge
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
