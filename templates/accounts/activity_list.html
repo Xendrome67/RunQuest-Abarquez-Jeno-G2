@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Activities - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="rq-stat-icon rq-icon-primary" style="width: 48px; height: 48px;">
+                <i class="bi bi-activity fs-4"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold mb-0">My Activities</h2>
+                <p class="text-muted mb-0">Track your walks and jogs, review your progress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Record Activity
+        </a>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-primary">
+                <i class="bi bi-list-check"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Activities</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_activities }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-accent">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Distance</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_distance_km }} <span class="fs-6 text-muted fw-normal">km</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-gold">
+                <i class="bi bi-stopwatch-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Time</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_duration_min }} <span class="fs-6 text-muted fw-normal">min</span></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activities Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Activity History</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small text-uppercase">
+                    <tr>
+                        <th class="ps-4">Date & Time</th>
+                        <th>Type</th>
+                        <th>Distance</th>
+                        <th>Duration</th>
+                        <th>Pace</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in page_obj %}
+                    <tr>
+                        <td class="ps-4">
+                            <div>
+                                <div class="fw-bold text-dark">{{ activity.start_time|date:"M d, Y" }}</div>
+                                <small class="text-muted">{{ activity.start_time|time:"H:i" }} - {{ activity.end_time|time:"H:i" }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if activity.activity_type == 'walk' %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                <i class="bi bi-person-walking me-1"></i>Walk
+                            </span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2">
+                                <i class="bi bi-person-running me-1"></i>Jog
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-medium text-dark">{{ activity.distance_km }} km</td>
+                        <td class="text-dark">{{ activity.duration_minutes }} min</td>
+                        <td class="text-dark">
+                            {% if activity.pace_min_per_km > 0 %}
+                            {{ activity.pace_min_per_km }} min/km
+                            {% else %}
+                            <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'accounts:activity_detail' activity.pk %}" class="btn btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'accounts:activity_edit' activity.pk %}" class="btn btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'accounts:activity_delete' activity.pk %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-inbox fs-1 d-block mb-3 text-muted"></i>
+                            <h5 class="text-muted mb-2">No activities recorded yet</h5>
+                            <p class="text-muted mb-3">Start your RunQuest journey by recording your first walk or jog!</p>
+                            <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i>Record Your First Activity
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="px-4 py-3" aria-label="Activity pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 d-block mb-3 text-muted"></i>
+            <h5 class="text-muted mb-2">No activities recorded yet</h5>
+            <p class="text-muted mb-3">Start your RunQuest journey by recording your first walk or jog!</p>
+            <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Record Your First Activity
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
