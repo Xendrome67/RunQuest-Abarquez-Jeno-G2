@@ -19,6 +19,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.shortcuts import redirect
+from django.views.defaults import page_not_found, server_error
 
 
 def home_redirect(request):
@@ -26,6 +27,21 @@ def home_redirect(request):
     if request.user.is_authenticated:
         return redirect('accounts:dashboard')
     return redirect('accounts:login')
+
+
+def custom_404(request, exception):
+    """Custom 404 handler."""
+    return page_not_found(request, exception, template_name='404.html')
+
+
+def custom_500(request):
+    """Custom 500 handler."""
+    return server_error(request, template_name='500.html')
+
+
+# Custom error handlers
+handler404 = 'im2_project.urls.custom_404'
+handler500 = 'im2_project.urls.custom_500'
 
 
 urlpatterns = [
