@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: runquest
+    env: python
+    region: singapore  # Closest to ap-southeast-1
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate --noinput
+    startCommand: gunicorn im2_project.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "runquest.onrender.com,.onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://runquest.onrender.com"
+      - key: USE_SQLITE
+        value: "False"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_USER
+        value: postgres.xvuigjsqxzmikbzaqaxs
+      - key: DB_PASSWORD
+        sync: false  # Set manually in Render dashboard
+      - key: DB_HOST
+        value: aws-0-ap-southeast-1.pooler.supabase.com
+      - key: DB_PORT
+        value: "6543"
+
+# Optional: PostgreSQL database on Render (if not using Supabase)
+# databases:
+#   - name: runquest-db
+#     plan: free
+#     region: singapore
