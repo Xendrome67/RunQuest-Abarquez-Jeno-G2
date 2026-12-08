@@ -1,0 +1,590 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Player Dashboard - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rq-stat-icon rq-icon-primary" style="width: 48px; height: 48px;">
+                <i class="bi bi-compass-fill fs-4"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold mb-0">Player Dashboard</h2>
+                <p class="text-muted mb-0">Welcome back, <strong>{{ user.get_full_name|default:user.username }}</strong>! Ready to embark on your next quest?</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary btn-sm me-1">
+            <i class="bi bi-plus-lg me-1"></i>Record Activity
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-sm me-1">
+            <i class="bi bi-person me-1"></i>Profile
+        </a>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit Profile
+        </a>
+    </div>
+</div>
+
+<!-- Player Status & Quest Stats Overview -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-primary">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Activities</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_activities }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-accent">
+                <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Distance</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_distance_km }} <span class="fs-6 text-muted fw-normal">km</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-gold">
+                <i class="bi bi-stopwatch-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Time</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_duration_min }} <span class="fs-6 text-muted fw-normal">min</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon" style="background: var(--rq-gold-light); color: var(--rq-gold);">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Points</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_points }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-fire">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Active Challenges</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ in_progress_challenges|length }} <span class="fs-6 text-muted fw-normal">/ 3 Max</span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon" style="background: var(--rq-primary-light); color: var(--rq-primary-dark);">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Completed</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ completed_challenges_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="rq-stat-card">
+            <div class="rq-stat-icon rq-icon-gold">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Achievements</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ earned_achievements_count }} <span class="fs-6 text-muted fw-normal">/ {{ total_achievements }}</span></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Player Info Card & Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-badge me-2 text-primary"></i>Adventurer Card</h5>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1">Active Player</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-3 mb-4">
+                    {% if user.profile_photo %}
+                    <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}" class="rounded-circle shadow-sm" width="70" height="70" style="object-fit: cover;">
+                    {% else %}
+                    <div class="rq-avatar-circle" style="width: 70px; height: 70px; font-size: 1.8rem;">
+                        {{ user.username|first|upper }}
+                    </div>
+                    {% endif %}
+                    <div class="text-center text-sm-start">
+                        <h4 class="mb-1 fw-bold">{{ user.get_full_name|default:user.username }}</h4>
+                        <p class="text-muted mb-0 small">
+                            <span class="badge bg-dark me-1">{{ user.get_role_display }}</span> &bull; 
+                            Member since {{ user.date_joined|date:"F Y" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row g-2 text-center">
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block mb-1">Account Role</small>
+                            <span class="fw-bold text-dark">{{ user.get_role_display }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block mb-1">Status</small>
+                            <span class="fw-bold text-success"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block mb-1">Last Active</small>
+                            <span class="fw-bold text-dark">{{ user.last_login|date:"M d, Y"|default:"First Session" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-card-checklist me-2 text-muted"></i>Profile Details</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Username:</span>
+                        <strong class="text-dark small">@{{ user.username }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Email:</span>
+                        <strong class="text-dark small text-truncate ms-2">{{ user.email }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Phone:</span>
+                        <strong class="text-dark small">{{ user.phone|default:"Not specified" }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted small">Verification:</span>
+                        <span class="badge bg-primary bg-opacity-10 text-primary small">GPS & QR Ready</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-activity me-2 text-primary"></i>Recent Activities</h5>
+                <a href="{% url 'accounts:activity_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_activities %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted small text-uppercase">
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Type</th>
+                                <th>Distance</th>
+                                <th>Duration</th>
+                                <th>Pace</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ activity.start_time|date:"M d, Y" }}</div>
+                                        <small class="text-muted">{{ activity.start_time|time:"H:i" }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if activity.activity_type == 'walk' %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                        <i class="bi bi-person-walking me-1"></i>Walk
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2">
+                                        <i class="bi bi-person-running me-1"></i>Jog
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-medium text-dark">{{ activity.distance_km }} km</td>
+                                <td class="text-dark">{{ activity.duration_minutes }} min</td>
+                                <td class="text-dark">
+                                    {% if activity.pace_min_per_km > 0 %}
+                                    {{ activity.pace_min_per_km }} min/km
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'accounts:activity_detail' activity.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-activity fs-1 d-block mb-3 text-muted"></i>
+                    <h6 class="text-muted mb-2">No activities recorded yet</h6>
+                    <p class="text-muted small mb-3">Start your journey by recording your first walk or jog!</p>
+                    <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Record Activity
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Statistics Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Activity Statistics</h5>
+            </div>
+            <div class="card-body">
+                <!-- Activity Type Breakdown -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="rq-stat-icon rq-icon-primary" style="width: 48px; height: 48px;">
+                                        <i class="bi bi-person-walking fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Walks</h6>
+                                        <small class="text-muted">{{ walk_count }} activities</small>
+                                    </div>
+                                </div>
+                                <div class="row g-2 text-center">
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ walk_distance_km }} km</div>
+                                            <small class="text-muted">Distance</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ walk_duration_min }} min</div>
+                                            <small class="text-muted">Time</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="rq-stat-icon" style="width: 48px; height: 48px; background: var(--rq-gold-light); color: var(--rq-gold);">
+                                        <i class="bi bi-person-running fs-3"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Jogs</h6>
+                                        <small class="text-muted">{{ jog_count }} activities</small>
+                                    </div>
+                                </div>
+                                <div class="row g-2 text-center">
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ jog_distance_km }} km</div>
+                                            <small class="text-muted">Distance</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 bg-white rounded">
+                                            <div class="fw-bold text-dark">{{ jog_duration_min }} min</div>
+                                            <small class="text-muted">Time</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time Period Stats -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-primary mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-calendar-week fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">This Week</h6>
+                                <div class="row g-2 text-center">
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_count }}</div>
+                                        <small class="text-muted">Activities</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_distance_km }} km</div>
+                                        <small class="text-muted">Distance</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ weekly_duration_min }} min</div>
+                                        <small class="text-muted">Time</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-accent mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-calendar-month fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">This Month</h6>
+                                <div class="row g-2 text-center">
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_count }}</div>
+                                        <small class="text-muted">Activities</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_distance_km }} km</div>
+                                        <small class="text-muted">Distance</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="fw-bold text-dark">{{ monthly_duration_min }} min</div>
+                                        <small class="text-muted">Time</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light">
+                            <div class="card-body text-center p-3">
+                                <div class="rq-stat-icon rq-icon-gold mx-auto mb-2" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-speedometer2 fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-2">Avg Pace</h6>
+                                <div class="fw-bold text-dark fs-3">
+                                    {% if avg_pace %}
+                                    {{ avg_pace }} min/km
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">Overall average</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Challenges Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge me-2 text-warning"></i>Active Challenges</h5>
+                <a href="{% url 'accounts:my_challenges' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if in_progress_challenges %}
+                <div class="list-group list-group-flush">
+                    {% for uc in in_progress_challenges %}
+                    <div class="list-group-item px-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rq-stat-icon" style="width: 48px; height: 48px; background: var(--rq-gold-light); color: var(--rq-gold);">
+                                        <i class="bi bi-lightning-charge-fill fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ uc.challenge.title }}</h6>
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-geo-alt me-1"></i>{{ uc.challenge.poi.name }}
+                                            <span class="ms-3"><i class="bi bi-clock me-1"></i>Joined {{ uc.joined_at|date:"M d, Y H:i" }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <a href="{% url 'accounts:verify_challenge' uc.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>Verify
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-lightning-charge fs-1 d-block mb-2 text-muted"></i>
+                    <h6 class="text-muted mb-1">No Active Challenges</h6>
+                    <p class="text-muted small mb-3">Join a challenge to start earning points!</p>
+                    <a href="{% url 'accounts:challenge_list' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-lightning-charge me-1"></i>Browse Challenges
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Completed Challenges & Achievements -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-check-circle me-2 text-success"></i>Recent Completed</h5>
+                <a href="{% url 'accounts:my_challenges' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_completed_challenges %}
+                <div class="list-group list-group-flush">
+                    {% for uc in recent_completed_challenges %}
+                    <div class="list-group-item px-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rq-stat-icon rq-icon-success" style="width: 40px; height: 40px;">
+                                <i class="bi bi-check-circle-fill fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-dark">{{ uc.challenge.title }}</div>
+                                <small class="text-muted">{{ uc.challenge.poi.name }} • {{ uc.completed_at|date:"M d, Y" }}</small>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fw-bold">{{ uc.points_awarded }} pts</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-trophy fs-1 d-block mb-2 text-muted"></i>
+                    <p class="text-muted small mb-0">No completed challenges yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-award me-2" style="color: var(--rq-gold);"></i>Recent Achievements</h5>
+                <a href="{% url 'accounts:achievement_list' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list me-1"></i>View All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if earned_achievements %}
+                <div class="list-group list-group-flush">
+                    {% for ua in earned_achievements %}
+                    <div class="list-group-item px-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rq-stat-icon rq-icon-gold" style="width: 40px; height: 40px;">
+                                <i class="bi bi-award-fill fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold text-dark">{{ ua.achievement.name }}</div>
+                                <small class="text-muted">{{ ua.achievement.description|truncatewords:8 }}</small>
+                            </div>
+                            <small class="text-muted">{{ ua.earned_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-lock fs-1 d-block mb-2 text-muted"></i>
+                    <p class="text-muted small mb-0">No achievements unlocked yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quest Hub / Features Preview Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-grid-fill me-2 text-primary"></i>RunQuest Hub</h5>
+                <small class="text-muted">Core Features Overview</small>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light rq-interactive">
+                            <div class="card-body text-center p-4">
+                                <div class="rq-stat-icon rq-icon-accent mx-auto mb-3" style="width: 60px; height: 60px;">
+                                    <i class="bi bi-geo-alt-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Points of Interest</h6>
+                                <p class="text-muted small mb-0">Explore predefined POIs, landmarks, and routes around you.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light rq-interactive">
+                            <div class="card-body text-center p-4">
+                                <div class="rq-stat-icon rq-icon-primary mx-auto mb-3" style="width: 60px; height: 60px;">
+                                    <i class="bi bi-lightning-charge-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Location Challenges</h6>
+                                <p class="text-muted small mb-0">Join up to 3 quests, reach the POI, and verify via GPS or QR code.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border bg-light rq-interactive">
+                            <div class="card-body text-center p-4">
+                                <div class="rq-stat-icon rq-icon-gold mx-auto mb-3" style="width: 60px; height: 60px;">
+                                    <i class="bi bi-award-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Points & Badges</h6>
+                                <p class="text-muted small mb-0">Earn bonus points within 24 hours and unlock milestone achievements.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

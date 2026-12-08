@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ poi.name }} - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:poi_list' %}">Points of Interest</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ poi.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="rq-stat-icon rq-icon-accent" style="width: 60px; height: 60px; flex-shrink: 0;">
+                        <i class="bi bi-geo-alt-fill fs-2"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1">{{ poi.name }}</h2>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-compass me-1"></i>{{ poi.latitude }}, {{ poi.longitude }}
+                            <span class="ms-3"><i class="bi bi-circle me-1"></i>Verification Radius: {{ poi.radius_m }} meters</span>
+                        </p>
+                    </div>
+                </div>
+                {% if poi.description %}
+                <div class="alert alert-light border">
+                    <p class="mb-0">{{ poi.description }}</p>
+                </div>
+                {% endif %}
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold text-dark fs-4">{{ poi.challenges_count }}</div>
+                            <small class="text-muted">Challenges</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold text-dark fs-4">
+                                {% with completed=user_challenges.filter status=UserChallenge.Status.COMPLETED challenge__poi=poi count as completed_count %}
+                                {{ completed_count|default:0 }}
+                                {% endwith %}
+                            </div>
+                            <small class="text-muted">Completed</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold text-dark fs-4">
+                                {% with in_progress=user_challenges.filter status=UserChallenge.Status.IN_PROGRESS challenge__poi=poi count as in_progress_count %}
+                                {{ in_progress_count|default:0 }}
+                                {% endwith %}
+                            </div>
+                            <small class="text-muted">In Progress</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold text-dark fs-4">
+                                {% with total_points=user_challenges.filter challenge__poi=poi status=UserChallenge.Status.COMPLETED sum points_awarded as total %}
+                                {{ total|default:0 }}
+                                {% endwith %}
+                            </div>
+                            <small class="text-muted">Points Earned</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-qr-code me-2 text-primary"></i>QR Verification</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted small mb-3">Scan this QR code at the POI to verify challenge completion when GPS is unreliable.</p>
+                <div class="bg-light p-4 rounded mb-3 font-monospace fw-bold" style="font-size: 0.85rem; letter-spacing: 0.1em; word-break: break-all;">
+                    {{ poi.qr_code }}
+                </div>
+                <small class="text-muted d-block">Show this code at the location</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge-fill me-2 text-warning"></i>Available Challenges</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if challenges %}
+                <div class="list-group list-group-flush">
+                    {% for challenge in challenges %}
+                    <div class="list-group-item px-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if challenge.id in joined_challenge_ids %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Joined
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                        <i class="bi bi-plus-circle me-1"></i>Available
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ challenge.title }}</h6>
+                                        <p class="text-muted small mb-0">{{ challenge.description|truncatewords:15 }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
+                                    <div class="text-center p-2 bg-light rounded">
+                                        <div class="fw-bold text-warning">{{ challenge.base_points }}</div>
+                                        <small class="text-muted">Base Points</small>
+                                    </div>
+                                    {% if challenge.bonus_points > 0 %}
+                                    <div class="text-center p-2 bg-light rounded">
+                                        <div class="fw-bold text-gold">+{{ challenge.bonus_points }}</div>
+                                        <small class="text-muted">24h Bonus</small>
+                                    </div>
+                                    {% endif %}
+                                    {% if challenge.id in joined_challenge_ids %}
+                                    <a href="{% url 'accounts:challenge_detail' challenge.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-arrow-right me-1"></i>Continue
+                                    </a>
+                                    {% else %}
+                                    <form method="post" action="{% url 'accounts:join_challenge' challenge.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-plus-lg me-1"></i>Join
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-lightning-charge fs-1 d-block mb-3 text-muted"></i>
+                    <h6 class="text-muted mb-2">No Challenges at this POI</h6>
+                    <p class="text-muted small mb-0">Challenges will appear here when created by administrators.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

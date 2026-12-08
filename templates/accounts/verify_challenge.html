@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Challenge - RunQuest{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:my_challenges' %}">My Challenges</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'accounts:challenge_detail' user_challenge.challenge.pk %}">{{ user_challenge.challenge.title }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Verify Completion</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-check-circle me-2 text-success"></i>Verify Challenge Completion</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info border-0 mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-lightning-charge me-2 text-warning"></i>{{ user_challenge.challenge.title }}</h6>
+                    <p class="mb-1"><strong>POI:</strong> {{ user_challenge.challenge.poi.name }}</p>
+                    <p class="mb-1"><strong>Joined:</strong> {{ user_challenge.joined_at|date:"M d, Y H:i" }}</p>
+                    <p class="mb-0"><strong>Potential Points:</strong> {{ user_challenge.challenge.base_points }} base + {{ user_challenge.challenge.bonus_points }} bonus (if within 24h)</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Verification Method -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Verification Method</label>
+                        <div class="row g-3">
+                            {% for radio in form.verification_method %}
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label fw-medium" for="{{ radio.id_for_label }}">
+                                        {% if radio.choice_label == 'GPS Verification' %}
+                                        <i class="bi bi-geo-alt me-2 text-primary"></i>GPS Verification
+                                        <small class="d-block text-muted">Auto-detect if you're at the POI</small>
+                                        {% else %}
+                                        <i class="bi bi-qr-code me-2 text-primary"></i>QR Code Verification
+                                        <small class="d-block text-muted">Scan the QR code at the POI location</small>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.verification_method.errors %}
+                        <div class="text-danger small mt-1">{{ form.verification_method.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- QR Code Input (conditional) -->
+                    <div class="mb-4" id="qr-code-field" style="display: none;">
+                        <label for="{{ form.qr_code.id_for_label }}" class="form-label fw-bold">QR Code Token</label>
+                        {{ form.qr_code }}
+                        {% if form.qr_code.errors %}
+                        <div class="text-danger small mt-1">{{ form.qr_code.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Enter the QR code displayed at <strong>{{ user_challenge.challenge.poi.name }}</strong></div>
+                    </div>
+
+                    <!-- Activity Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Select Completion Activity</label>
+                        <div class="form-text mb-3">
+                            Choose an activity that <strong>ended after you joined</strong> this challenge ({{ user_challenge.joined_at|date:"M d, Y H:i" }}).
+                            The activity must not be used for another challenge.
+                        </div>
+
+                        {% if available_activities %}
+                        <div class="row g-3">
+                            {% for activity in available_activities %}
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="activity_id" value="{{ activity.pk }}" id="activity_{{ activity.pk }}" required>
+                                    <label class="form-check-label w-100 p-3 border rounded h-100 d-flex flex-column" for="activity_{{ activity.pk }}">
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                                            {% if activity.activity_type == 'walk' %}
+                                            <i class="bi bi-person-walking text-primary fs-4"></i>
+                                            {% else %}
+                                            <i class="bi bi-person-running text-warning fs-4"></i>
+                                            {% endif %}
+                                            <strong>{{ activity.get_activity_type_display }}</strong>
+                                        </div>
+                                        <div class="small text-muted mb-1">
+                                            <i class="bi bi-calendar me-1"></i>{{ activity.start_time|date:"M d, Y" }} at {{ activity.start_time|time:"H:i" }}
+                                        </div>
+                                        <div class="small text-muted mb-1">
+                                            <i class="bi bi-geo-alt me-1"></i>{{ activity.distance_km }} km
+                                        </div>
+                                        <div class="small text-muted mb-1">
+                                            <i class="bi bi-stopwatch me-1"></i>{{ activity.duration_minutes }} min
+                                        </div>
+                                        {% if activity.pace_min_per_km > 0 %}
+                                        <div class="small text-muted">
+                                            <i class="bi bi-speedometer2 me-1"></i>{{ activity.pace_min_per_km }} min/km
+                                        </div>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning border-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            No eligible activities found. You need to record a walk/jog activity that ends <strong>after</strong> you joined this challenge ({{ user_challenge.joined_at|date:"M d, Y H:i" }}).
+                        </div>
+                        <a href="{% url 'accounts:activity_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Record Activity
+                        </a>
+                        {% endif %}
+                        {% if form.activity_id.errors %}
+                        <div class="text-danger small mt-1">{{ form.activity_id.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    {{ form.activity_id }}
+
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg flex-grow-1" {% if not available_activities %}disabled{% endif %}>
+                            <i class="bi bi-check-circle me-2"></i>Verify & Complete
+                        </button>
+                        <a href="{% url 'accounts:challenge_detail' user_challenge.challenge.pk %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card mt-4">
+            <div class="card-header bg-white">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-question-circle me-2 text-muted"></i>Verification Help</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary"><i class="bi bi-geo-alt me-1"></i>GPS Verification</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Ensure location services are enabled</li>
+                            <li>Be within {{ user_challenge.challenge.poi.radius_m }}m of the POI</li>
+                            <li>GPS accuracy may vary - try QR if it fails</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold" style="color: var(--rq-gold);"><i class="bi bi-qr-code me-1"></i>QR Code Verification</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Find the QR code at the POI location</li>
+                            <li>Scan with camera or enter the code manually</li>
+                            <li>More reliable when GPS is inaccurate</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const methodRadios = document.querySelectorAll('input[name="verification_method"]');
+    const qrField = document.getElementById('qr-code-field');
+
+    methodRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'qr') {
+                qrField.style.display = 'block';
+                document.getElementById('{{ form.qr_code.id_for_label }}').required = true;
+            } else {
+                qrField.style.display = 'none';
+                document.getElementById('{{ form.qr_code.id_for_label }}').required = false;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
